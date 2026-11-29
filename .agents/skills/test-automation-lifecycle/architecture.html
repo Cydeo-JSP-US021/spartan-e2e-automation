@@ -1,0 +1,2154 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spartan E2E — Test Automation Lifecycle Architecture</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --bg-elevated: #ffffff;
+        --bg-muted: #f1f5f9;
+        --bg-code: #0f172a;
+        --text: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+        --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.1);
+
+        --indigo: #4f46e5;
+        --indigo-soft: #eef2ff;
+        --indigo-border: #c7d2fe;
+
+        --blue: #2563eb;
+        --blue-soft: #eff6ff;
+        --blue-border: #bfdbfe;
+
+        --teal: #0d9488;
+        --teal-soft: #f0fdfa;
+        --teal-border: #99f6e4;
+
+        --amber: #d97706;
+        --amber-soft: #fffbeb;
+        --amber-border: #fde68a;
+
+        --rose: #e11d48;
+        --rose-soft: #fff1f2;
+        --rose-border: #fecdd3;
+
+        --emerald: #059669;
+        --emerald-soft: #ecfdf5;
+        --emerald-border: #a7f3d0;
+
+        --purple: #7c3aed;
+        --purple-soft: #f5f3ff;
+        --purple-border: #ddd6fe;
+
+        --svg-bg: #ffffff;
+        --svg-grid: #e2e8f0;
+        --svg-line: #64748b;
+      }
+
+      [data-theme='dark'] {
+        --bg: #0b1120;
+        --bg-elevated: #111827;
+        --bg-muted: #1e293b;
+        --bg-code: #020617;
+        --text: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+        --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+        --indigo-soft: rgba(79, 70, 229, 0.16);
+        --indigo-border: rgba(129, 140, 248, 0.38);
+
+        --blue-soft: rgba(37, 99, 235, 0.16);
+        --blue-border: rgba(96, 165, 250, 0.38);
+
+        --teal-soft: rgba(13, 148, 136, 0.16);
+        --teal-border: rgba(45, 212, 191, 0.38);
+
+        --amber-soft: rgba(217, 119, 6, 0.16);
+        --amber-border: rgba(251, 191, 36, 0.38);
+
+        --rose-soft: rgba(225, 29, 72, 0.16);
+        --rose-border: rgba(251, 113, 133, 0.38);
+
+        --emerald-soft: rgba(5, 150, 105, 0.16);
+        --emerald-border: rgba(52, 211, 153, 0.38);
+
+        --purple-soft: rgba(124, 58, 237, 0.18);
+        --purple-border: rgba(167, 139, 250, 0.38);
+
+        --svg-bg: #0f172a;
+        --svg-grid: #1e293b;
+        --svg-line: #94a3b8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, 'Helvetica Neue', Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Top Nav */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(12px);
+        background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #4f46e5, #0d9488);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 500;
+        padding: 6px 10px;
+        border-radius: 8px;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+
+      .nav-links a:hover {
+        background: var(--bg-muted);
+        color: var(--text);
+      }
+
+      .theme-btn {
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .theme-btn:hover {
+        background: var(--bg-muted);
+      }
+
+      /* Container */
+      .container {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
+
+      /* Hero */
+      .hero {
+        background: linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--indigo-soft) 90%, var(--bg-elevated)),
+          color-mix(in srgb, var(--teal-soft) 70%, var(--bg-elevated))
+        );
+        border: 1px solid var(--indigo-border);
+        border-radius: 20px;
+        padding: 36px 36px 32px;
+        margin-bottom: 32px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--indigo);
+        background: var(--bg-elevated);
+        border: 1px solid var(--indigo-border);
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+      }
+
+      .hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(26px, 3vw, 36px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .hero p {
+        margin: 0 0 22px;
+        max-width: 840px;
+        color: var(--text-secondary);
+        font-size: 15.5px;
+      }
+
+      .cmd-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--bg-code);
+        color: #e2e8f0;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+        border: 1px solid #334155;
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .cmd-pill span.cmd-slash {
+        color: #818cf8;
+        font-weight: 700;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 14px;
+        margin-top: 24px;
+      }
+
+      .stat-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .stat-num {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      .stat-label {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 4px;
+        font-weight: 600;
+      }
+
+      /* Section Header */
+      section {
+        margin-bottom: 44px;
+        scroll-margin-top: 76px;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .section-header h2 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+
+      .section-header p {
+        margin: 4px 0 0;
+        color: var(--text-secondary);
+        font-size: 14.5px;
+      }
+
+      /* Cards & Surfaces */
+      .card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+
+      /* Interactive Flowchart Container */
+      .diagram-shell {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .diagram-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 12px 18px;
+        background: var(--bg-muted);
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+      }
+
+      .diagram-canvas {
+        padding: 18px;
+        overflow-x: auto;
+        background: var(--svg-bg);
+      }
+
+      svg.flowchart {
+        display: block;
+        width: 100%;
+        min-width: 980px;
+        height: auto;
+      }
+
+      .svg-node {
+        cursor: pointer;
+        transition:
+          transform 0.16s ease,
+          filter 0.16s ease;
+      }
+
+      .svg-node:hover {
+        filter: drop-shadow(0 6px 14px rgba(79, 70, 229, 0.22));
+      }
+
+      .svg-node.active rect.node-box {
+        stroke-width: 3;
+        filter: drop-shadow(0 0 0 3px rgba(79, 70, 229, 0.2));
+      }
+
+      /* Live Stage Inspector */
+      .inspector {
+        border-top: 1px solid var(--border);
+        padding: 22px 24px;
+        background: color-mix(in srgb, var(--bg-muted) 45%, var(--bg-elevated));
+      }
+
+      .inspector-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .inspector-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .inspector-title h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+      }
+
+      .pill-indigo {
+        background: var(--indigo-soft);
+        color: var(--indigo);
+        border-color: var(--indigo-border);
+      }
+      .pill-blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+        border-color: var(--blue-border);
+      }
+      .pill-teal {
+        background: var(--teal-soft);
+        color: var(--teal);
+        border-color: var(--teal-border);
+      }
+      .pill-amber {
+        background: var(--amber-soft);
+        color: var(--amber);
+        border-color: var(--amber-border);
+      }
+      .pill-rose {
+        background: var(--rose-soft);
+        color: var(--rose);
+        border-color: var(--rose-border);
+      }
+      .pill-emerald {
+        background: var(--emerald-soft);
+        color: var(--emerald);
+        border-color: var(--emerald-border);
+      }
+      .pill-purple {
+        background: var(--purple-soft);
+        color: var(--purple);
+        border-color: var(--purple-border);
+      }
+
+      .inspector-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+      }
+
+      .inspector-box {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+
+      .inspector-box h4 {
+        margin: 0 0 6px;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+      }
+
+      .inspector-box p,
+      .inspector-box ul {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+      }
+
+      .inspector-box ul {
+        padding-left: 18px;
+      }
+
+      .inspector-box li {
+        margin-bottom: 4px;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--bg-muted);
+        border: 1px solid var(--border);
+        padding: 1px 6px;
+        border-radius: 6px;
+        color: var(--text);
+      }
+
+      /* Stage Cards Grid */
+      .stage-filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .filter-btn {
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        color: var(--text-secondary);
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .filter-btn.active {
+        background: var(--indigo);
+        color: #fff;
+        border-color: var(--indigo);
+      }
+
+      .stages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 16px;
+      }
+
+      .stage-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border-top: 4px solid var(--indigo);
+      }
+
+      .stage-card[data-color='blue'] {
+        border-top-color: var(--blue);
+      }
+      .stage-card[data-color='teal'] {
+        border-top-color: var(--teal);
+      }
+      .stage-card[data-color='amber'] {
+        border-top-color: var(--amber);
+      }
+      .stage-card[data-color='rose'] {
+        border-top-color: var(--rose);
+      }
+      .stage-card[data-color='purple'] {
+        border-top-color: var(--purple);
+      }
+      .stage-card[data-color='emerald'] {
+        border-top-color: var(--emerald);
+      }
+
+      .stage-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .stage-card h3 {
+        margin: 0;
+        font-size: 16.5px;
+      }
+
+      .stage-card .sub-meta {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .stage-card p {
+        margin: 0;
+        font-size: 13.8px;
+        color: var(--text-secondary);
+      }
+
+      .io-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+
+      .io-box {
+        background: var(--bg-muted);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+
+      .io-box strong {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+      }
+
+      .gate-banner {
+        font-size: 12.5px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--emerald-soft);
+        border: 1px solid var(--emerald-border);
+        color: var(--text);
+      }
+
+      /* Two-column layouts */
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 18px;
+      }
+
+      .three-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+
+      /* Tables */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--bg-elevated);
+        box-shadow: var(--shadow);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--bg-muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Interactive Review Checklist */
+      .checklist {
+        display: grid;
+        gap: 10px;
+      }
+
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+
+      .check-item:hover {
+        border-color: var(--indigo-border);
+      }
+
+      .check-item input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        margin-top: 2px;
+        accent-color: var(--indigo);
+        cursor: pointer;
+      }
+
+      .check-item strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .check-item span {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .review-notes {
+        margin-top: 16px;
+        display: grid;
+        gap: 10px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 92px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-elevated);
+        color: var(--text);
+        padding: 12px 14px;
+        font-family: inherit;
+        font-size: 13.5px;
+        resize: vertical;
+      }
+
+      .btn-primary {
+        border: none;
+        background: var(--indigo);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        width: fit-content;
+      }
+
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+
+      .toast {
+        display: inline-block;
+        margin-left: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--emerald);
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+
+      .toast.show {
+        opacity: 1;
+      }
+
+      pre.code-block {
+        background: var(--bg-code);
+        color: #e2e8f0;
+        padding: 14px 16px;
+        border-radius: 12px;
+        overflow-x: auto;
+        font-size: 12.5px;
+        line-height: 1.55;
+        margin: 10px 0 0;
+        border: 1px solid #1e293b;
+      }
+
+      footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Sticky Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">S</span>
+          <span>Spartan Agentic STLC Architecture</span>
+        </div>
+        <nav class="nav-links" aria-label="Architecture sections">
+          <a href="#lifecycle-flow">End-to-End Flow</a>
+          <a href="#stages">All 7 Stages</a>
+          <a href="#triage-heal">Triage &amp; Self-Heal</a>
+          <a href="#execution-modes">Execution Modes</a>
+          <a href="#guardrails">Rules &amp; Hooks</a>
+          <a href="#review-checklist">Review Checklist</a>
+        </nav>
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-eyebrow">Antigravity CLI • Master Orchestrator Skill</div>
+        <h1><code>/test-automation-lifecycle</code> — Visual Architecture</h1>
+        <p>
+          Complete interactive blueprint of the Spartan E2E Agentic Test Automation Framework.
+          Starting from a plain requirement or bug report, the orchestrator coordinates
+          <strong>7 specialized custom subagents</strong>, <strong>6 workspace skills</strong>,
+          <strong>4 scoped rules</strong>, <strong>2 dynamic Python workflows</strong>, and
+          <strong>2 lifecycle hooks</strong> from Stage 0/1 (Contract Audit &amp; Exploration) all
+          the way to Stage 7 (Pull Request delivery).
+        </p>
+
+        <div class="cmd-pill">
+          <span class="cmd-slash">/test-automation-lifecycle</span>
+          <span
+            >Automate Edit Spartan validation &amp; leading-zero phone updates, verify green, and
+            open a PR</span
+          >
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-num" style="color: var(--indigo)">Stage 0 → 7</div>
+            <div class="stat-label">Full End-to-End STLC</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" style="color: var(--blue)">7</div>
+            <div class="stat-label">Custom Subagents (<code>/agents</code>)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" style="color: var(--teal)">6</div>
+            <div class="stat-label">Workspace Skills (<code>/skills</code>)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" style="color: var(--amber)">4 + 1</div>
+            <div class="stat-label">Scoped Rules + <code>AGENTS.md</code></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" style="color: var(--purple)">2</div>
+            <div class="stat-label"><code>/run-workflow</code> Pipelines</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" style="color: var(--emerald)">2</div>
+            <div class="stat-label">Lifecycle Hooks (<code>hooks.json</code>)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: INTERACTIVE END-TO-END FLOWCHART -->
+      <section id="lifecycle-flow">
+        <div class="section-header">
+          <div>
+            <h2>1. End-to-End Lifecycle Flowchart (Interactive)</h2>
+            <p>
+              Click any stage box below to inspect its custom subagent, model tier, inputs,
+              artifacts, and quality gate rules.
+            </p>
+          </div>
+        </div>
+
+        <div class="diagram-shell">
+          <div class="diagram-toolbar">
+            <span><strong>Tip:</strong> Click any stage node in the flowchart to inspect details below.</span>
+            <div class="legend">
+              <span class="legend-item"
+                ><span class="dot" style="background: #4f46e5"></span> Happy Path Flow</span
+              >
+              <span class="legend-item"
+                ><span class="dot" style="background: #d97706"></span> Self-Heal / Rework Loop</span
+              >
+              <span class="legend-item"
+                ><span class="dot" style="background: #e11d48"></span> Escalation Gate</span
+              >
+              <span class="legend-item"
+                ><span class="dot" style="background: #059669"></span> Quality / PR Gate</span
+              >
+            </div>
+          </div>
+
+          <div class="diagram-canvas">
+            <svg
+              class="flowchart"
+              viewBox="0 0 1240 470"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="End-to-End Test Automation Lifecycle Flowchart"
+            >
+              <defs>
+                <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M 24 0 L 0 0 0 24"
+                    fill="none"
+                    stroke="var(--svg-grid)"
+                    stroke-width="0.6"
+                    opacity="0.55"
+                  />
+                </pattern>
+                <marker
+                  id="arrow-main"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                </marker>
+                <marker
+                  id="arrow-heal"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                </marker>
+                <marker
+                  id="arrow-rose"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+                </marker>
+                <marker
+                  id="arrow-green"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+                </marker>
+              </defs>
+
+              <rect width="1240" height="470" fill="url(#grid)" rx="12" />
+
+              <!-- Orchestrator Header Bar -->
+              <rect
+                x="24"
+                y="16"
+                width="1192"
+                height="48"
+                rx="12"
+                fill="var(--indigo-soft)"
+                stroke="var(--indigo-border)"
+                stroke-width="1.5"
+              />
+              <text
+                x="44"
+                y="45"
+                fill="var(--indigo)"
+                font-size="14"
+                font-weight="800"
+                letter-spacing="0.02em"
+              >
+                ORCHESTRATOR: Primary Agent running /test-automation-lifecycle (delegates via invoke_subagent or /run-workflow)
+              </text>
+
+              <!-- TOP ROW: User Input -> Stage 0 -> Stage 1 -> Stage 2 -> Stage 3 -->
+              <!-- Input Pill -->
+              <g>
+                <rect
+                  x="24"
+                  y="108"
+                  width="148"
+                  height="76"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="var(--border-strong)"
+                  stroke-width="1.8"
+                />
+                <text x="98" y="138" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">
+                  User Prompt
+                </text>
+                <text x="98" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="11">
+                  Feature / Bug /
+                </text>
+                <text x="98" y="170" text-anchor="middle" fill="var(--text-muted)" font-size="11">
+                  Regression Scope
+                </text>
+              </g>
+
+              <!-- Stage 0 -->
+              <g class="svg-node" data-stage="stage0">
+                <rect
+                  class="node-box"
+                  x="208"
+                  y="98"
+                  width="196"
+                  height="96"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="#0d9488"
+                  stroke-width="2"
+                />
+                <rect x="208" y="98" width="196" height="26" rx="12" fill="var(--teal-soft)" />
+                <text x="220" y="115" fill="#0d9488" font-size="11" font-weight="800">
+                  STAGE 0 • OPTIONAL PRE-FLIGHT
+                </text>
+                <text x="220" y="142" fill="var(--text)" font-size="13.5" font-weight="700">
+                  API Contract Audit
+                </text>
+                <text x="220" y="160" fill="var(--text-secondary)" font-size="11.5">
+                  spartan-contract-auditor
+                </text>
+                <text x="220" y="178" fill="var(--text-muted)" font-size="10.5">
+                  /v3/api-docs vs TS types (flash)
+                </text>
+              </g>
+
+              <!-- Stage 1 -->
+              <g class="svg-node active" data-stage="stage1">
+                <rect
+                  class="node-box"
+                  x="442"
+                  y="98"
+                  width="210"
+                  height="96"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="#4f46e5"
+                  stroke-width="2.5"
+                />
+                <rect x="442" y="98" width="210" height="26" rx="12" fill="var(--indigo-soft)" />
+                <text x="454" y="115" fill="#4f46e5" font-size="11" font-weight="800">
+                  STAGE 1 • EXPLORE &amp; PLAN
+                </text>
+                <text x="454" y="142" fill="var(--text)" font-size="13.5" font-weight="700">
+                  Living Test Plan
+                </text>
+                <text x="454" y="160" fill="var(--text-secondary)" font-size="11.5">
+                  spartan-planner (pro)
+                </text>
+                <text x="454" y="178" fill="var(--text-muted)" font-size="10.5">
+                  seed + playwright-cli → specs/*.plan.md
+                </text>
+              </g>
+
+              <!-- Stage 2 -->
+              <g class="svg-node" data-stage="stage2">
+                <rect
+                  class="node-box"
+                  x="690"
+                  y="98"
+                  width="224"
+                  height="96"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="#2563eb"
+                  stroke-width="2"
+                />
+                <rect x="690" y="98" width="224" height="26" rx="12" fill="var(--blue-soft)" />
+                <text x="702" y="115" fill="#2563eb" font-size="11" font-weight="800">
+                  STAGE 2 • GENERATE CODE
+                </text>
+                <text x="702" y="142" fill="var(--text)" font-size="13.5" font-weight="700">
+                  POM + API + E2E Tests
+                </text>
+                <text x="702" y="160" fill="var(--text-secondary)" font-size="11.5">
+                  spartan-generator (inherit)
+                </text>
+                <text x="702" y="178" fill="var(--text-muted)" font-size="10.5">
+                  @fixtures, TestDataFactory, cleanup
+                </text>
+              </g>
+
+              <!-- Stage 3 -->
+              <g class="svg-node" data-stage="stage3">
+                <rect
+                  class="node-box"
+                  x="952"
+                  y="98"
+                  width="264"
+                  height="96"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="#d97706"
+                  stroke-width="2"
+                />
+                <rect x="952" y="98" width="264" height="26" rx="12" fill="var(--amber-soft)" />
+                <text x="964" y="115" fill="#d97706" font-size="11" font-weight="800">
+                  STAGE 3 • EXECUTE &amp; TRIAGE
+                </text>
+                <text x="964" y="142" fill="var(--text)" font-size="13.5" font-weight="700">
+                  Run Suite &amp; Classify JUnit
+                </text>
+                <text x="964" y="160" fill="var(--text-secondary)" font-size="11.5">
+                  spartan-triage-analyst (flash)
+                </text>
+                <text x="964" y="178" fill="var(--text-muted)" font-size="10.5">
+                  playwright test + parse-junit.mjs
+                </text>
+              </g>
+
+              <!-- Connectors Top Row -->
+              <line x1="172" y1="146" x2="205" y2="146" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-main)" />
+              <line x1="404" y1="146" x2="439" y2="146" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-main)" />
+              <line x1="652" y1="146" x2="687" y2="146" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-main)" />
+              <line x1="914" y1="146" x2="949" y2="146" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-main)" />
+
+              <!-- BOTTOM ROW: Stage 4 (Heal) | Escalate | Stage 5 (QA Review) -> Stage 6 (Smoke Gate) -> Stage 7 (PR) -->
+
+              <!-- Stage 4: Self-Heal -->
+              <g class="svg-node" data-stage="stage4">
+                <rect
+                  class="node-box"
+                  x="952"
+                  y="322"
+                  width="264"
+                  height="102"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="#d97706"
+                  stroke-width="2"
+                />
+                <rect x="952" y="322" width="264" height="26" rx="12" fill="var(--amber-soft)" />
+                <text x="964" y="339" fill="#d97706" font-size="11" font-weight="800">
+                  STAGE 4 • SELF-HEAL (MAX 2 CYCLES)
+                </text>
+                <text x="964" y="366" fill="var(--text)" font-size="13.5" font-weight="700">
+                  Debug, Fix &amp; Reconcile Spec
+                </text>
+                <text x="964" y="384" fill="var(--text-secondary)" font-size="11.5">
+                  spartan-healer (pro)
+                </text>
+                <text x="964" y="402" fill="var(--text-muted)" font-size="10.5">
+                  --debug=cli + snapshot → fix POM/spec
+                </text>
+              </g>
+
+              <!-- Escalation Box -->
+              <g class="svg-node" data-stage="escalate">
+                <rect
+                  class="node-box"
+                  x="706"
+                  y="330"
+                  width="196"
+                  height="86"
+                  rx="14"
+                  fill="var(--rose-soft)"
+                  stroke="#e11d48"
+                  stroke-width="2"
+                  stroke-dasharray="5 3"
+                />
+                <text x="804" y="357" text-anchor="middle" fill="#e11d48" font-size="11" font-weight="800">
+                  HONEST FAILURE GATE
+                </text>
+                <text x="804" y="378" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">
+                  Escalate App Bug
+                </text>
+                <text x="804" y="396" text-anchor="middle" fill="var(--text-secondary)" font-size="10.5">
+                  Stop &amp; report • test.fixme only if confirmed
+                </text>
+              </g>
+
+              <!-- Stage 5: QA Review -->
+              <g class="svg-node" data-stage="stage5">
+                <rect
+                  class="node-box"
+                  x="442"
+                  y="322"
+                  width="224"
+                  height="102"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="#7c3aed"
+                  stroke-width="2"
+                />
+                <rect x="442" y="322" width="224" height="26" rx="12" fill="var(--purple-soft)" />
+                <text x="454" y="339" fill="#7c3aed" font-size="11" font-weight="800">
+                  STAGE 5 • QA CODE REVIEW
+                </text>
+                <text x="454" y="366" fill="var(--text)" font-size="13.5" font-weight="700">
+                  Architecture &amp; Hygiene Audit
+                </text>
+                <text x="454" y="384" fill="var(--text-secondary)" font-size="11.5">
+                  spartan-qa-reviewer (pro)
+                </text>
+                <text x="454" y="402" fill="var(--text-muted)" font-size="10.5">
+                  POM, DB safety, typecheck, Prettier
+                </text>
+              </g>
+
+              <!-- Stage 6: Final Regression Gate -->
+              <g class="svg-node" data-stage="stage6">
+                <rect
+                  class="node-box"
+                  x="232"
+                  y="322"
+                  width="174"
+                  height="102"
+                  rx="14"
+                  fill="var(--bg-elevated)"
+                  stroke="#059669"
+                  stroke-width="2"
+                />
+                <rect x="232" y="322" width="174" height="26" rx="12" fill="var(--emerald-soft)" />
+                <text x="244" y="339" fill="#059669" font-size="11" font-weight="800">
+                  STAGE 6 • SMOKE GATE
+                </text>
+                <text x="244" y="366" fill="var(--text)" font-size="13.5" font-weight="700">
+                  Final Verification
+                </text>
+                <text x="244" y="384" fill="var(--text-secondary)" font-size="11.5">
+                  npm run test:smoke
+                </text>
+                <text x="244" y="402" fill="var(--text-muted)" font-size="10.5">
+                  + agent:triage evidence
+                </text>
+              </g>
+
+              <!-- Stage 7: PR Delivery -->
+              <g class="svg-node" data-stage="stage7">
+                <rect
+                  class="node-box"
+                  x="24"
+                  y="322"
+                  width="174"
+                  height="102"
+                  rx="14"
+                  fill="var(--emerald-soft)"
+                  stroke="#059669"
+                  stroke-width="2.5"
+                />
+                <rect x="24" y="322" width="174" height="26" rx="12" fill="#059669" />
+                <text x="36" y="339" fill="#ffffff" font-size="11" font-weight="800">
+                  STAGE 7 • PR DELIVERY
+                </text>
+                <text x="36" y="366" fill="var(--text)" font-size="13.5" font-weight="700">
+                  Create GitHub PR
+                </text>
+                <text x="36" y="384" fill="var(--text-secondary)" font-size="11.5">
+                  spartan-pr-publisher
+                </text>
+                <text x="36" y="402" fill="var(--text-muted)" font-size="10.5">
+                  branch → commit → gh pr create
+                </text>
+              </g>
+
+              <!-- Stage 3 -> Stage 4 (Healable failure) -->
+              <path
+                d="M 1054 194 L 1054 318"
+                fill="none"
+                stroke="#d97706"
+                stroke-width="2.2"
+                stroke-dasharray="6 4"
+                marker-end="url(#arrow-heal)"
+              />
+              <rect x="960" y="242" width="88" height="22" rx="6" fill="var(--amber-soft)" stroke="var(--amber-border)" />
+              <text x="1004" y="257" text-anchor="middle" fill="#d97706" font-size="10.5" font-weight="700">
+                Test Defect
+              </text>
+
+              <!-- Stage 4 -> Stage 3 (Re-verify loop) -->
+              <path
+                d="M 1114 322 L 1114 198"
+                fill="none"
+                stroke="#d97706"
+                stroke-width="2.2"
+                marker-end="url(#arrow-heal)"
+              />
+              <rect x="1120" y="242" width="84" height="22" rx="6" fill="var(--amber-soft)" stroke="var(--amber-border)" />
+              <text x="1162" y="257" text-anchor="middle" fill="#d97706" font-size="10.5" font-weight="700">
+                Re-run (≤2x)
+              </text>
+
+              <!-- Stage 4 -> Escalation (App bug) -->
+              <line
+                x1="952"
+                y1="373"
+                x2="906"
+                y2="373"
+                stroke="#e11d48"
+                stroke-width="2"
+                stroke-dasharray="5 3"
+                marker-end="url(#arrow-rose)"
+              />
+              <text x="929" y="365" text-anchor="middle" fill="#e11d48" font-size="10" font-weight="700">
+                Bug
+              </text>
+
+              <!-- Stage 3 -> Stage 5 (ALL GREEN happy path) -->
+              <path
+                d="M 1002 194 L 1002 224 Q 1002 234 992 234 L 564 234 Q 554 234 554 244 L 554 318"
+                fill="none"
+                stroke="#059669"
+                stroke-width="2.5"
+                marker-end="url(#arrow-green)"
+              />
+              <rect x="706" y="222" width="136" height="23" rx="6" fill="var(--emerald-soft)" stroke="var(--emerald-border)" />
+              <text x="774" y="237" text-anchor="middle" fill="#059669" font-size="11" font-weight="800">
+                ALL TESTS GREEN ✓
+              </text>
+
+              <!-- Stage 5 -> Stage 2 (CHANGES_REQUESTED rework loop) -->
+              <path
+                d="M 606 322 L 606 278 Q 606 268 616 268 L 792 268 Q 802 268 802 258 L 802 198"
+                fill="none"
+                stroke="#d97706"
+                stroke-width="1.8"
+                stroke-dasharray="5 4"
+                marker-end="url(#arrow-heal)"
+              />
+              <rect x="646" y="256" width="128" height="22" rx="6" fill="var(--amber-soft)" stroke="var(--amber-border)" />
+              <text x="710" y="271" text-anchor="middle" fill="#d97706" font-size="10.5" font-weight="700">
+                Changes Requested
+              </text>
+
+              <!-- Stage 5 -> Stage 6 (APPROVED) -->
+              <line
+                x1="442"
+                y1="373"
+                x2="410"
+                y2="373"
+                stroke="#059669"
+                stroke-width="2.4"
+                marker-end="url(#arrow-green)"
+              />
+              <text x="426" y="362" text-anchor="middle" fill="#059669" font-size="10" font-weight="800">
+                OK
+              </text>
+
+              <!-- Stage 6 -> Stage 7 (PR Ready) -->
+              <line
+                x1="232"
+                y1="373"
+                x2="202"
+                y2="373"
+                stroke="#059669"
+                stroke-width="2.4"
+                marker-end="url(#arrow-green)"
+              />
+              <text x="217" y="362" text-anchor="middle" fill="#059669" font-size="10" font-weight="800">
+                Pass
+              </text>
+
+              <!-- Stage 7 Final Footer note inside canvas -->
+              <text x="24" y="452" fill="var(--text-muted)" font-size="11.5">
+                Note: If no Git remote / gh auth exists yet, Stage 7 writes a ready-to-paste PR draft to docs/pr-drafts/&lt;slug&gt;.md with exact publish commands.
+              </text>
+            </svg>
+          </div>
+
+          <!-- Dynamic Live Inspector Panel -->
+          <div class="inspector" id="stageInspector" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ALL STAGES BREAKDOWN -->
+      <section id="stages">
+        <div class="section-header">
+          <div>
+            <h2>2. Detailed Stage-by-Stage Responsibilities</h2>
+            <p>
+              Every stage has a strict boundary of responsibility, a dedicated custom subagent, and
+              an explicit handoff artifact to prevent context bloat or mixed concerns.
+            </p>
+          </div>
+        </div>
+
+        <div class="stage-filters" role="group" aria-label="Filter stages">
+          <button class="filter-btn active" data-filter="all" type="button">All Stages (0–7)</button>
+          <button class="filter-btn" data-filter="authoring" type="button">
+            Discovery &amp; Authoring (0–2)
+          </button>
+          <button class="filter-btn" data-filter="verification" type="button">
+            Execution &amp; Self-Healing (3–4)
+          </button>
+          <button class="filter-btn" data-filter="delivery" type="button">
+            Quality &amp; PR Delivery (5–7)
+          </button>
+        </div>
+
+        <div class="stages-grid" id="stagesGrid"></div>
+      </section>
+
+      <!-- SECTION 3: FAILURE TRIAGE & SELF-HEALING DECISION FLOWCHART -->
+      <section id="triage-heal">
+        <div class="section-header">
+          <div>
+            <h2>3. Failure Triage &amp; Honest Self-Healing Decision Tree</h2>
+            <p>
+              How Stage 3 (<code>spartan-triage-analyst</code>) and Stage 4 (<code>spartan-healer</code>)
+              classify failures from <code>test-results/junit-results.xml</code> and guarantee real
+              application regressions are never hidden.
+            </p>
+          </div>
+        </div>
+
+        <div class="diagram-shell">
+          <div class="diagram-toolbar">
+            <span><strong>Core Principle:</strong> Fix test/POM drift automatically; <strong>never</strong> weaken assertions or silently skip real application bugs.</span>
+            <span class="pill pill-amber">Max 2 Auto-Heal Cycles</span>
+          </div>
+          <div class="diagram-canvas">
+            <svg
+              class="flowchart"
+              viewBox="0 0 1240 430"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="Failure Triage and Self-Healing Decision Flowchart"
+            >
+              <rect width="1240" height="430" fill="url(#grid)" rx="12" />
+
+              <!-- Start -->
+              <rect x="24" y="168" width="185" height="82" rx="14" fill="var(--bg-elevated)" stroke="#d97706" stroke-width="2" />
+              <text x="116" y="196" text-anchor="middle" fill="#d97706" font-size="11" font-weight="800">TEST FAILURE</text>
+              <text x="116" y="216" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">parse-junit.mjs</text>
+              <text x="116" y="234" text-anchor="middle" fill="var(--text-muted)" font-size="10.5">Extracts file:line &amp; error</text>
+
+              <!-- Branch lines from Start -->
+              <path d="M 209 209 L 250 209 L 250 58 L 286 58" fill="none" stroke="var(--svg-line)" stroke-width="1.8" marker-end="url(#arrow-main)" />
+              <path d="M 209 209 L 250 209 L 250 156 L 286 156" fill="none" stroke="var(--svg-line)" stroke-width="1.8" marker-end="url(#arrow-heal)" />
+              <path d="M 209 209 L 250 209 L 250 260 L 286 260" fill="none" stroke="var(--svg-line)" stroke-width="1.8" marker-end="url(#arrow-main)" />
+              <path d="M 209 209 L 250 209 L 250 364 L 286 364" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arrow-rose)" />
+
+              <!-- Category 1: INFRA_COLD_START -->
+              <rect x="290" y="22" width="235" height="72" rx="12" fill="var(--blue-soft)" stroke="#2563eb" stroke-width="1.8" />
+              <text x="304" y="45" fill="#2563eb" font-size="11.5" font-weight="800">INFRA_COLD_START</text>
+              <text x="304" y="64" fill="var(--text-secondary)" font-size="11.5">Render 502/503/504, ECONNRESET,</text>
+              <text x="304" y="80" fill="var(--text-secondary)" font-size="11.5">or warmup timeout</text>
+
+              <!-- Action 1 -->
+              <line x1="525" y1="58" x2="574" y2="58" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-main)" />
+              <rect x="578" y="22" width="300" height="72" rx="12" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5" />
+              <text x="592" y="46" fill="var(--text)" font-size="12.5" font-weight="700">RETRY_WARMUP (No Code Edit)</text>
+              <text x="592" y="65" fill="var(--text-secondary)" font-size="11.5">Re-run warmup (GET /api/v2/hello)</text>
+              <text x="592" y="81" fill="var(--text-secondary)" font-size="11.5">and retry targeted spec once</text>
+
+              <!-- Category 2: SELECTOR_DRIFT / FLAKY_TIMING / DATA_HYGIENE -->
+              <rect x="290" y="116" width="235" height="82" rx="12" fill="var(--amber-soft)" stroke="#d97706" stroke-width="1.8" />
+              <text x="304" y="139" fill="#d97706" font-size="11.5" font-weight="800">SELECTOR / TIMING / DATA</text>
+              <text x="304" y="158" fill="var(--text-secondary)" font-size="11.5">Locator timeout, strict violation,</text>
+              <text x="304" y="174" fill="var(--text-secondary)" font-size="11.5">race condition, or cleanup gap</text>
+              <text x="304" y="189" fill="var(--text-muted)" font-size="10.5">SELECTOR_DRIFT • FLAKY_TIMING • DATA_HYGIENE</text>
+
+              <!-- Action 2 -->
+              <line x1="525" y1="156" x2="574" y2="156" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-heal)" />
+              <rect x="578" y="116" width="300" height="82" rx="12" fill="var(--bg-elevated)" stroke="#d97706" stroke-width="1.8" />
+              <text x="592" y="139" fill="var(--text)" font-size="12.5" font-weight="700">spartan-healer: Live Debug &amp; Fix</text>
+              <text x="592" y="158" fill="var(--text-secondary)" font-size="11.5">1. Run single failing test with --debug=cli</text>
+              <text x="592" y="174" fill="var(--text-secondary)" font-size="11.5">2. Attach playwright-cli → snapshot / console</text>
+              <text x="592" y="190" fill="var(--text-secondary)" font-size="11.5">3. Fix pages/ or tests/ (no sleeps/networkidle)</text>
+
+              <!-- Category 3: CONTRACT_DRIFT -->
+              <rect x="290" y="220" width="235" height="82" rx="12" fill="var(--teal-soft)" stroke="#0d9488" stroke-width="1.8" />
+              <text x="304" y="243" fill="#0d9488" font-size="11.5" font-weight="800">CONTRACT_DRIFT</text>
+              <text x="304" y="262" fill="var(--text-secondary)" font-size="11.5">Status code, JSON field, or</text>
+              <text x="304" y="278" fill="var(--text-secondary)" font-size="11.5">validation message mismatch</text>
+              <text x="304" y="293" fill="var(--text-muted)" font-size="10.5">HTTP 200/201/400/404 schema shift</text>
+
+              <!-- Action 3 -->
+              <line x1="525" y1="260" x2="574" y2="260" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow-main)" />
+              <rect x="578" y="220" width="300" height="82" rx="12" fill="var(--bg-elevated)" stroke="#0d9488" stroke-width="1.8" />
+              <text x="592" y="243" fill="var(--text)" font-size="12.5" font-weight="700">Audit OpenAPI → Reconcile or Escalate</text>
+              <text x="592" y="262" fill="var(--text-secondary)" font-size="11.5">Run npm run agent:contract-check.</text>
+              <text x="592" y="278" fill="var(--text-secondary)" font-size="11.5">Intentional change → update types &amp; specs/*.plan.md.</text>
+              <text x="592" y="294" fill="var(--text-secondary)" font-size="11.5">Unintended break → escalate as APP_REGRESSION.</text>
+
+              <!-- Category 4: APP_REGRESSION -->
+              <rect x="290" y="324" width="235" height="82" rx="12" fill="var(--rose-soft)" stroke="#e11d48" stroke-width="2" />
+              <text x="304" y="347" fill="#e11d48" font-size="11.5" font-weight="800">APP_REGRESSION</text>
+              <text x="304" y="366" fill="var(--text-secondary)" font-size="11.5">Unexpected HTTP 500, broken</text>
+              <text x="304" y="382" fill="var(--text-secondary)" font-size="11.5">persistence, or wrong app behavior</text>
+              <text x="304" y="397" fill="#e11d48" font-size="10.5" font-weight="700">Test &amp; locator are valid!</text>
+
+              <!-- Action 4 -->
+              <line x1="525" y1="364" x2="574" y2="364" stroke="#e11d48" stroke-width="2.2" marker-end="url(#arrow-rose)" />
+              <rect x="578" y="324" width="300" height="82" rx="12" fill="var(--rose-soft)" stroke="#e11d48" stroke-width="2" />
+              <text x="592" y="347" fill="#e11d48" font-size="12.5" font-weight="800">STOP &amp; ESCALATE TO USER</text>
+              <text x="592" y="366" fill="var(--text)" font-size="11.5">Report scenario ID, expected spec line,</text>
+              <text x="592" y="382" fill="var(--text)" font-size="11.5">and live snapshot/API payload evidence.</text>
+              <text x="592" y="398" fill="var(--text-secondary)" font-size="11">Use test.fixme() ONLY after user confirms.</text>
+
+              <!-- Rightmost Convergence Boxes -->
+              <path d="M 878 58 L 916 58 L 916 172 L 948 172" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+              <path d="M 878 156 L 948 172" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+              <path d="M 878 260 L 916 260 L 916 188 L 948 188" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+
+              <rect x="952" y="122" width="264" height="114" rx="14" fill="var(--emerald-soft)" stroke="#059669" stroke-width="2" />
+              <text x="966" y="146" fill="#059669" font-size="11" font-weight="800">POST-HEAL VERIFICATION</text>
+              <text x="966" y="168" fill="var(--text)" font-size="13" font-weight="700">Re-Run &amp; Reconcile</text>
+              <text x="966" y="188" fill="var(--text-secondary)" font-size="11.5">• npm run typecheck</text>
+              <text x="966" y="205" fill="var(--text-secondary)" font-size="11.5">• Re-run healed spec + agent:triage</text>
+              <text x="966" y="222" fill="var(--text-secondary)" font-size="11.5">• Update specs/*.plan.md if UX changed</text>
+
+              <rect x="952" y="324" width="264" height="82" rx="14" fill="var(--bg-elevated)" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="5 3" />
+              <line x1="878" y1="364" x2="948" y2="364" stroke="#e11d48" stroke-width="2" marker-end="url(#arrow-rose)" />
+              <text x="966" y="350" fill="#e11d48" font-size="11" font-weight="800">ZERO MASKED BUGS</text>
+              <text x="966" y="370" fill="var(--text)" font-size="12.5" font-weight="700">PR Blocked Until Resolved</text>
+              <text x="966" y="389" fill="var(--text-secondary)" font-size="11.5">or explicitly tracked as test.fixme</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: TWO EXECUTION MODES -->
+      <section id="execution-modes">
+        <div class="section-header">
+          <div>
+            <h2>4. Execution Modes: Interactive Delegation vs. Dynamic Workflows</h2>
+            <p>
+              <code>/test-automation-lifecycle</code> supports two complementary Antigravity CLI
+              orchestration modes depending on how much human-in-the-loop control you want.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <span class="pill pill-indigo">Mode A • Default (Interactive)</span>
+            <h3 style="margin: 12px 0 6px">Stage-by-Stage <code>invoke_subagent</code></h3>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 0">
+              Best for new features, complex flows, or when you want to review the living test plan
+              (<code>specs/*.plan.md</code>) before code is written and approve before pushing a PR.
+            </p>
+            <ul style="font-size: 13.5px; color: var(--text-secondary); padding-left: 18px">
+              <li>
+                Orchestrator delegates each stage to its named subagent in
+                <code>.agents/agents/</code>.
+              </li>
+              <li>
+                Every subagent runs in an isolated context window — logs and snapshots stay out of
+                the main chat.
+              </li>
+              <li>
+                Monitor subagents live in Antigravity CLI via <code>/agents</code>, jump with
+                <code>Alt+J</code>, approve in-place with <code>Ctrl+K</code>.
+              </li>
+            </ul>
+            <pre class="code-block">/test-automation-lifecycle Automate search &amp; validation tests for Edit Spartan and prepare a draft PR.</pre>
+          </div>
+
+          <div class="card">
+            <span class="pill pill-purple">Mode B • Scripted Batch Pipeline</span>
+            <h3 style="margin: 12px 0 6px">Reusable <code>/run-workflow</code> Python Scripts</h3>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 0">
+              Best for predictable, repeatable pipelines with structured JSON Schema handoffs,
+              parallel tracks, and automatic retry loops.
+            </p>
+            <ul style="font-size: 13.5px; color: var(--text-secondary); padding-left: 18px">
+              <li>
+                <strong><code>stlc_feature_pipeline.py</code>:</strong> Stage 0 (optional) → Plan →
+                Generate → Triage → up to 2 Heal cycles → QA Review → PR Publisher.
+              </li>
+              <li>
+                <strong><code>maintenance_audit_and_heal.py</code>:</strong> Runs
+                <code>spartan-contract-auditor</code> &amp; <code>spartan-triage-analyst</code> in
+                <strong>parallel</strong>, then heals failures sequentially with
+                <code>pipeline()</code>, then QA Review.
+              </li>
+              <li>
+                Defaults to <code>workspace="inherit"</code> so it works immediately even before
+                <code>git init</code>.
+              </li>
+            </ul>
+            <pre class="code-block">/run-workflow Run .agents/workflows/maintenance_audit_and_heal.py with args {"suite": "smoke"}</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: ANTIGRAVITY LAYER ARCHITECTURE, RULES & HOOKS -->
+      <section id="guardrails">
+        <div class="section-header">
+          <div>
+            <h2>5. Antigravity CLI Customization Stack &amp; Safety Guardrails</h2>
+            <p>
+              How workspace rules, hooks, <code>playwright-cli</code>, and deterministic helper
+              scripts enforce quality automatically on every turn.
+            </p>
+          </div>
+        </div>
+
+        <div class="three-col" style="margin-bottom: 18px">
+          <div class="card">
+            <span class="pill pill-teal">Always-On &amp; Glob Rules</span>
+            <h3 style="margin: 10px 0 8px; font-size: 16px">Layered Context Injection</h3>
+            <ul style="font-size: 13.5px; color: var(--text-secondary); padding-left: 18px; margin: 0">
+              <li><code>AGENTS.md</code> — Architecture, commands &amp; invariants (always on)</li>
+              <li>
+                <code>spartan-data-hygiene.md</code> (<code>always_on</code>) — Shared Render DB
+                isolation &amp; mandatory teardown
+              </li>
+              <li>
+                <code>pom-and-locators.md</code> (<code>glob</code> on <code>pages/</code>,
+                <code>tests/ui/</code>, <code>tests/e2e/</code>) — ARIA locators &amp; UI quirks
+              </li>
+              <li>
+                <code>api-contract.md</code> (<code>glob</code> on <code>api/</code>,
+                <code>models/</code>, <code>tests/api/</code>) — Live API vs. OpenAPI rules
+              </li>
+              <li>
+                <code>living-specs.md</code> (<code>glob</code> on <code>specs/</code>) — Plan
+                format &amp; reconciliation
+              </li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="pill pill-emerald">Lifecycle Hooks (<code>.agents/hooks.json</code>)</span>
+            <h3 style="margin: 10px 0 8px; font-size: 16px">Zero-Friction Automated Guardrails</h3>
+            <ul style="font-size: 13.5px; color: var(--text-secondary); padding-left: 18px; margin: 0">
+              <li>
+                <strong><code>SessionStart</code> (<code>session-start.mjs</code>):</strong> Injects
+                concise STLC orientation and shared Render DB rules once per session.
+              </li>
+              <li>
+                <strong><code>Stop</code> (<code>stop-quality-gate.mjs</code>):</strong> Runs
+                <code>tsc --noEmit</code> before ending a normal turn. If broken TypeScript is
+                detected (and <code>continuationActive === false</code>), automatically asks the
+                agent to fix types before stopping.
+              </li>
+              <li>
+                <strong>Non-Intrusive Design:</strong> Intentionally avoids intercepting
+                <code>run_command</code> via <code>PreToolUse</code> so your CLI permission preset is
+                never overridden.
+              </li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="pill pill-blue">Live Browser + Deterministic Scripts</span>
+            <h3 style="margin: 10px 0 8px; font-size: 16px">Grounded in Real App State</h3>
+            <ul style="font-size: 13.5px; color: var(--text-secondary); padding-left: 18px; margin: 0">
+              <li>
+                <strong><code>tests/seed.spec.ts</code>:</strong> Clean entry point for
+                <code>npx playwright test --project=seed --debug=cli</code> +
+                <code>playwright-cli attach tw-XXXX</code>.
+              </li>
+              <li>
+                <strong><code>npm run agent:contract-check</code>:</strong> Deterministic Node.js
+                diff of live <code>/v3/api-docs</code> vs. <code>SpartanApiClient</code>.
+              </li>
+              <li>
+                <strong><code>npm run agent:triage</code>:</strong> Deterministic XML parser for
+                <code>test-results/junit-results.xml</code>.
+              </li>
+              <li>
+                <strong><code>npm run agent:validate</code>:</strong> 25-point validator for
+                frontmatter, hook JSON contracts, and Python workflow syntax.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Complete Inventory Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Custom Subagent</th>
+                <th>Model Tier</th>
+                <th>Primary Skill</th>
+                <th>Key Files / Commands</th>
+                <th>Hard Guardrail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>spartan-contract-auditor</code></td>
+                <td><span class="pill pill-teal">flash</span></td>
+                <td><code>/audit-spartan-contract</code></td>
+                <td><code>npm run agent:contract-check</code>, <code>HANDOFF.md</code></td>
+                <td>Strictly read-only <code>GET</code> probes; labels known quirks</td>
+              </tr>
+              <tr>
+                <td><code>spartan-planner</code></td>
+                <td><span class="pill pill-indigo">pro</span></td>
+                <td><code>/plan-spartan-tests</code></td>
+                <td><code>tests/seed.spec.ts</code>, <code>specs/&lt;feature&gt;.plan.md</code></td>
+                <td>Never writes TS specs; never mutates existing DB records</td>
+              </tr>
+              <tr>
+                <td><code>spartan-generator</code></td>
+                <td><span class="pill pill-blue">inherit</span></td>
+                <td><code>/generate-spartan-tests</code></td>
+                <td><code>pages/</code>, <code>api/</code>, <code>tests/**/*.spec.ts</code></td>
+                <td>Must use <code>@fixtures/testFixtures</code>, <code>TestDataFactory</code> &amp; cleanup</td>
+              </tr>
+              <tr>
+                <td><code>spartan-triage-analyst</code></td>
+                <td><span class="pill pill-teal">flash</span></td>
+                <td><code>/triage-test-run</code></td>
+                <td><code>npm run agent:triage</code>, <code>junit-results.xml</code></td>
+                <td>Never edits code during triage; classifies every failure</td>
+              </tr>
+              <tr>
+                <td><code>spartan-healer</code></td>
+                <td><span class="pill pill-indigo">pro</span></td>
+                <td><code>/heal-spartan-tests</code></td>
+                <td><code>--debug=cli</code>, <code>playwright-cli</code>, <code>specs/*.plan.md</code></td>
+                <td>Fixes 1 failure at a time; never hides real app bugs</td>
+              </tr>
+              <tr>
+                <td><code>spartan-qa-reviewer</code></td>
+                <td><span class="pill pill-indigo">pro</span></td>
+                <td><code>/test-automation-lifecycle</code></td>
+                <td><code>typecheck</code>, <code>format:check</code>, <code>agent:validate</code></td>
+                <td>Blocks merge on DB hygiene, POM leaks, or anti-patterns</td>
+              </tr>
+              <tr>
+                <td><code>spartan-pr-publisher</code></td>
+                <td><span class="pill pill-blue">inherit</span></td>
+                <td><code>/test-automation-lifecycle</code></td>
+                <td><code>git</code>, <code>gh pr create</code>, <code>docs/pr-drafts/</code></td>
+                <td>Never commits <code>.env</code>/artifacts; falls back cleanly if no remote</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 6: INTERACTIVE REVIEW CHECKLIST -->
+      <section id="review-checklist">
+        <div class="section-header">
+          <div>
+            <h2>6. Architecture Review Checklist (For Your Audit)</h2>
+            <p>
+              Use this checklist while reviewing the workflow to spot any gaps, missing approvals,
+              or tweaks you want before running it on production features.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="checklist" id="checklist">
+            <label class="check-item">
+              <input type="checkbox" />
+              <div>
+                <strong>Check Stage 1 Checkpoint (Plan Approval Before Coding)</strong>
+                <span
+                  >Currently, Stage 1 pauses for user confirmation when scope is large or ambiguous.
+                  Decide if you want it to ALWAYS pause for plan approval or stay autonomous for
+                  clear prompts.</span
+                >
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" />
+              <div>
+                <strong>Check Stage 4 Self-Heal Retry Cap (Currently Max 2 Cycles)</strong>
+                <span
+                  >Verify whether 2 automatic heal cycles per failing test is the right balance
+                  between resilience and token cost before escalating to you.</span
+                >
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" />
+              <div>
+                <strong>Check Stage 6 Final Regression Scope (Currently <code>@smoke</code> + Targeted Specs)</strong>
+                <span
+                  >Running <code>npm run test:smoke</code> takes ~22s vs. full <code>npm test</code>.
+                  Decide if PR creation should require smoke-only or full regression.</span
+                >
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" />
+              <div>
+                <strong>Check Stage 7 PR Policy (Ready PR vs. Draft PR &amp; Git Remote Setup)</strong>
+                <span
+                  >Verify whether <code>spartan-pr-publisher</code> should always ask before
+                  <code>git push</code>, default to <code>--draft</code> PRs, or attach Playwright
+                  screenshots automatically.</span
+                >
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" />
+              <div>
+                <strong>Check Subagent Model Tiers (<code>pro</code> / <code>inherit</code> / <code>flash</code>)</strong>
+                <span
+                  >Planner, Healer, and QA Reviewer use <code>pro</code>; Generator and PR Publisher
+                  use <code>inherit</code>; Contract Auditor and Triage Analyst use
+                  <code>flash</code> for speed.</span
+                >
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" />
+              <div>
+                <strong>Check Shared Render DB Safety &amp; <code>Stop</code> Hook Behavior</strong>
+                <span
+                  >Confirm you're happy with the <code>Stop</code> hook running
+                  <code>tsc --noEmit</code> automatically on every completed turn.</span
+                >
+              </div>
+            </label>
+          </div>
+
+          <div class="review-notes">
+            <label for="notesBox" style="font-size: 13px; font-weight: 700"
+              >Jot down any issues or changes you want to bring back to Antigravity CLI:</label
+            >
+            <textarea
+              id="notesBox"
+              placeholder="Example: Make Stage 1 always pause for my approval before Stage 2, and default Stage 7 to --draft PRs..."
+            ></textarea>
+            <div>
+              <button class="btn-primary" id="copyNotesBtn" type="button">
+                Copy Review Notes to Clipboard
+              </button>
+              <span class="toast" id="copyToast">Copied! Paste into Antigravity CLI.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>
+          File: <code>.agents/skills/test-automation-lifecycle/architecture.html</code>
+        </span>
+        <span>Spartan E2E Automation Framework • Powered by Antigravity CLI</span>
+      </footer>
+    </main>
+
+    <script>
+      const STAGES = [
+        {
+          id: 'stage0',
+          group: 'authoring',
+          color: 'teal',
+          badge: 'Stage 0 • Optional Pre-Flight',
+          title: 'API Contract Drift Audit',
+          agent: 'spartan-contract-auditor',
+          model: 'flash',
+          skill: '/audit-spartan-contract',
+          summary:
+            'Warms up GET /api/v2/hello, fetches live /v3/api-docs, and diffs endpoints, HTTP methods, DTO schemas, and securitySchemes against SpartanApiClient.ts, models/spartan.types.ts, and HANDOFF.md.',
+          inputs: 'Live BASE_URL (/v3/api-docs) + existing TS models & HANDOFF.md quirks',
+          outputs: 'IN_SYNC | DRIFT_DETECTED | UNREACHABLE structured report',
+          gate: 'If DRIFT_DETECTED (beyond known quirks), schema updates feed into Stage 1 & Stage 2 before running tests.',
+          commands: ['npm run agent:contract-check'],
+        },
+        {
+          id: 'stage1',
+          group: 'authoring',
+          color: 'indigo',
+          badge: 'Stage 1 • Explore & Plan',
+          title: 'Live Exploration & Living Test Plan',
+          agent: 'spartan-planner',
+          model: 'pro',
+          skill: '/plan-spartan-tests',
+          summary:
+            'Audits HANDOFF.md, existing specs/*.plan.md, and tests/ to avoid duplication. Explores live UI via tests/seed.spec.ts + playwright-cli (--debug=cli) and authors an independent, scenario-driven living test plan.',
+          inputs: 'User requirement / bug report + HANDOFF.md + existing coverage',
+          outputs: 'specs/<kebab-case-feature>.plan.md (Status: planned)',
+          gate: 'Every scenario is self-contained, specifies TestDataFactory + cleanup strategy, and lists explicit - expect: outcomes.',
+          commands: [
+            'npx playwright test --project=seed --debug=cli',
+            'playwright-cli attach tw-XXXX && playwright-cli snapshot',
+          ],
+        },
+        {
+          id: 'stage2',
+          group: 'authoring',
+          color: 'blue',
+          badge: 'Stage 2 • Generate',
+          title: 'Framework-Native POM, API & E2E Authoring',
+          agent: 'spartan-generator',
+          model: 'inherit',
+          skill: '/generate-spartan-tests',
+          summary:
+            'Translates specs/<feature>.plan.md into strict TypeScript tests. Extends pages/, api/SpartanApiClient.ts, models/, or utilities/ first, imports strictly from @fixtures/testFixtures, and updates scenario statuses to automated.',
+          inputs: 'specs/<feature>.plan.md + pages/, api/, fixtures/, utilities/',
+          outputs: 'Updated POMs/API methods + tests/{ui,api,e2e}/*.spec.ts + synced spec',
+          gate: 'Passes npm run typecheck and npm run format before handing off to Execution & Triage.',
+          commands: ['npm run typecheck', 'npm run format', 'npx playwright test <spec>'],
+        },
+        {
+          id: 'stage3',
+          group: 'verification',
+          color: 'amber',
+          badge: 'Stage 3 • Execute & Triage',
+          title: 'Suite Execution & JUnit Failure Classification',
+          agent: 'spartan-triage-analyst',
+          model: 'flash',
+          skill: '/triage-test-run',
+          summary:
+            'Executes targeted specs or Playwright projects with PLAYWRIGHT_HTML_OPEN=never and runs parse-junit.mjs to extract pass/fail/skip metrics and categorize every failure into one of 6 root-cause buckets.',
+          inputs: 'Target spec path or project (@smoke, api, ui-chromium, e2e-chromium)',
+          outputs: 'Structured triage report (PASSED/FAILED, file:line, category, next action)',
+          gate: 'All green skips Stage 4 straight to QA Review; test defects route to spartan-healer; confirmed app bugs escalate.',
+          commands: ['PLAYWRIGHT_HTML_OPEN=never npx playwright test <spec>', 'npm run agent:triage'],
+        },
+        {
+          id: 'stage4',
+          group: 'verification',
+          color: 'amber',
+          badge: 'Stage 4 • Self-Heal (Conditional)',
+          title: 'Live Debug, Root-Cause Fix & Spec Reconciliation',
+          agent: 'spartan-healer',
+          model: 'pro',
+          skill: '/heal-spartan-tests',
+          summary:
+            'Debugs failures one at a time via Playwright traces and playwright-cli --debug=cli. Fixes locator, timing, or POM drift at the right layer, updates specs/*.plan.md if intentional UX changed, and stops/escalates real app bugs.',
+          inputs: 'Failing <file>:<line> + JUnit diagnostics + error traces',
+          outputs: 'Minimal clean fix in pages/api/tests + reconciled specs/*.plan.md',
+          gate: 'Max 2 heal cycles. Zero sleeps/networkidle, zero weakened assertions, test.fixme() ONLY on user-confirmed app bugs.',
+          commands: [
+            'npx playwright test <file>:<line> --debug=cli',
+            'playwright-cli attach tw-XXXX',
+          ],
+        },
+        {
+          id: 'escalate',
+          group: 'verification',
+          color: 'rose',
+          badge: 'Honest Failure Gate',
+          title: 'Application Regression Escalation',
+          agent: 'spartan-healer → Orchestrator → User',
+          model: 'pro',
+          skill: '/heal-spartan-tests',
+          summary:
+            'Triggered whenever a test and locator are verified correct but the live Spartan application crashes (HTTP 500), corrupts state, or violates business rules. Prevents agents from "faking green".',
+          inputs: 'Scenario ID, expected living spec line, DOM snapshot or API payload',
+          outputs: 'Actionable bug report presented to the user (PR blocked until resolved)',
+          gate: 'Requires explicit user confirmation before tagging a test with test.fixme() and updating living spec status to fixme.',
+          commands: ['playwright-cli console', 'playwright-cli requests'],
+        },
+        {
+          id: 'stage5',
+          group: 'delivery',
+          color: 'purple',
+          badge: 'Stage 5 • QA Code Review',
+          title: 'Architecture, Hygiene & Static Quality Audit',
+          agent: 'spartan-qa-reviewer',
+          model: 'pro',
+          skill: '/test-automation-lifecycle',
+          summary:
+            'Independently audits every changed file for shared Render DB hygiene, POM/API encapsulation, ARIA-first locators, zero anti-patterns, living spec synchronization, strict TypeScript, Prettier, and .agents/ validity.',
+          inputs: 'Modified files diff + updated specs/*.plan.md',
+          outputs: 'APPROVED or CHANGES_REQUESTED verdict with BLOCKER/WARNING/NIT list',
+          gate: 'Any BLOCKER routes back to spartan-generator/healer; PR creation is blocked until APPROVED.',
+          commands: ['npm run typecheck', 'npm run format:check', 'npm run agent:validate'],
+        },
+        {
+          id: 'stage6',
+          group: 'delivery',
+          color: 'emerald',
+          badge: 'Stage 6 • Final Regression Gate',
+          title: 'Smoke Suite Verification & Evidence Capture',
+          agent: 'Orchestrator / spartan-triage-analyst',
+          model: 'flash',
+          skill: '/triage-test-run',
+          summary:
+            'Confirms no unintended regressions were introduced across API, UI, and Hybrid E2E layers after final review edits, capturing exact verified pass/fail counts for the Pull Request body.',
+          inputs: 'Final post-review codebase',
+          outputs: 'Verified smoke + targeted run counts from test-results/junit-results.xml',
+          gate: '0 failed tests required before invoking Stage 7 PR Publisher.',
+          commands: ['PLAYWRIGHT_HTML_OPEN=never npm run test:smoke', 'npm run agent:triage'],
+        },
+        {
+          id: 'stage7',
+          group: 'delivery',
+          color: 'emerald',
+          badge: 'Stage 7 • Final Delivery',
+          title: 'Branch, Commit & GitHub Pull Request Creation',
+          agent: 'spartan-pr-publisher',
+          model: 'inherit',
+          skill: '/test-automation-lifecycle',
+          summary:
+            'Verifies git hygiene (no .env or report artifacts staged), creates a feature branch, commits using Conventional Commits, pushes, and opens a GitHub PR with living spec links and test evidence via gh CLI — or writes an offline PR draft if no Git remote exists yet.',
+          inputs: 'APPROVED review + Stage 6 test evidence + resources/pr-template.md',
+          outputs: 'Live GitHub PR URL (or docs/pr-drafts/<slug>.md + git/gh commands)',
+          gate: 'Requires APPROVED Stage 5 review and green Stage 6 tests; never commits secrets.',
+          commands: [
+            'git checkout -b test/<feature>',
+            'gh pr create --title "..." --body-file ...',
+          ],
+        },
+      ];
+
+      const stageMap = Object.fromEntries(STAGES.map((s) => [s.id, s]));
+
+      function colorToPill(color) {
+        return `pill-${color}`;
+      }
+
+      function renderInspector(stageId) {
+        const s = stageMap[stageId] || stageMap.stage1;
+        document.querySelectorAll('.svg-node').forEach((n) => {
+          n.classList.toggle('active', n.dataset.stage === s.id);
+        });
+
+        const el = document.getElementById('stageInspector');
+        el.innerHTML = `
+          <div class="inspector-top">
+            <div class="inspector-title">
+              <span class="pill ${colorToPill(s.color)}">${s.badge}</span>
+              <h3>${s.title}</h3>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <span class="pill pill-indigo">Agent: ${s.agent}</span>
+              <span class="pill pill-blue">Model: ${s.model}</span>
+              <span class="pill pill-teal">Skill: ${s.skill}</span>
+            </div>
+          </div>
+          <p style="margin:0 0 14px;color:var(--text-secondary);font-size:14px">${s.summary}</p>
+          <div class="inspector-grid">
+            <div class="inspector-box">
+              <h4>Inputs</h4>
+              <p>${s.inputs}</p>
+            </div>
+            <div class="inspector-box">
+              <h4>Deliverables / Outputs</h4>
+              <p>${s.outputs}</p>
+            </div>
+            <div class="inspector-box">
+              <h4>Quality / Transition Gate</h4>
+              <p>${s.gate}</p>
+            </div>
+            <div class="inspector-box">
+              <h4>Key Commands</h4>
+              <ul>${s.commands.map((c) => `<li><code>${c}</code></li>`).join('')}</ul>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderStageCards(filter = 'all') {
+        const grid = document.getElementById('stagesGrid');
+        const list = STAGES.filter(
+          (s) => s.id !== 'escalate' && (filter === 'all' || s.group === filter),
+        );
+        grid.innerHTML = list
+          .map(
+            (s) => `
+          <article class="stage-card" data-color="${s.color}">
+            <div class="stage-card-head">
+              <div>
+                <span class="pill ${colorToPill(s.color)}" style="margin-bottom:8px">${s.badge}</span>
+                <h3>${s.title}</h3>
+                <div class="sub-meta"><code>${s.agent}</code> • model: <code>${s.model}</code> • skill: <code>${s.skill}</code></div>
+              </div>
+            </div>
+            <p>${s.summary}</p>
+            <div class="io-row">
+              <div class="io-box">
+                <strong>Inputs</strong>
+                ${s.inputs}
+              </div>
+              <div class="io-box">
+                <strong>Outputs</strong>
+                ${s.outputs}
+              </div>
+            </div>
+            <div class="gate-banner"><strong>Gate:</strong> ${s.gate}</div>
+          </article>
+        `,
+          )
+          .join('');
+      }
+
+      // Wire SVG clicks
+      document.querySelectorAll('.svg-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          renderInspector(node.dataset.stage);
+        });
+      });
+
+      // Wire stage filters
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderStageCards(btn.dataset.filter);
+        });
+      });
+
+      // Theme toggle
+      const themeBtn = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+      themeBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+        themeText.textContent = next === 'dark' ? 'Light' : 'Dark';
+      });
+
+      // Copy review notes
+      document.getElementById('copyNotesBtn').addEventListener('click', async () => {
+        const checked = [...document.querySelectorAll('#checklist input:checked')].map(
+          (i) => `- [x] ${i.parentElement.querySelector('strong').textContent}`,
+        );
+        const notes = document.getElementById('notesBox').value.trim();
+        const payload = [
+          '### Review Notes on /test-automation-lifecycle Architecture',
+          ...(checked.length ? ['\n**Checked items:**', ...checked] : []),
+          ...(notes ? ['\n**Requested changes / issues:**', notes] : []),
+        ].join('\n');
+
+        try {
+          await navigator.clipboard.writeText(payload || 'No notes entered yet.');
+          const toast = document.getElementById('copyToast');
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 2500);
+        } catch {
+          alert(payload);
+        }
+      });
+
+      // Initial render
+      renderInspector('stage1');
+      renderStageCards('all');
+    </script>
+  </body>
+</html>

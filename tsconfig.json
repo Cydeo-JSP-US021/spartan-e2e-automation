@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@pages/*": ["./pages/*"],
+      "@api/*": ["./api/*"],
+      "@utilities/*": ["./utilities/*"],
+      "@fixtures/*": ["./fixtures/*"],
+      "@models/*": ["./models/*"]
+    }
+  },
+  "include": [
+    "playwright.config.ts",
+    "pages/**/*.ts",
+    "api/**/*.ts",
+    "utilities/**/*.ts",
+    "fixtures/**/*.ts",
+    "models/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "exclude": ["node_modules", "playwright-report", "test-results"]
+}
